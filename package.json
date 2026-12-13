@@ -10,9 +10,10 @@
   ],
   "license": "ISC",
   "author": "Md Nurun Nabi",
-  "type": "commonjs",
+  "type": "module",
   "main": "index.js",
   "scripts": {
+    "dev": "tsx watch ./src/server.ts",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "dependencies": {
