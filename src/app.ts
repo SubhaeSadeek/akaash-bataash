@@ -4,6 +4,7 @@ import express, {
   type Request,
   type Response,
 } from "express";
+import globalErrorHandler from "./middleware/error.middleware";
 import { authRoute } from "./modules/auth/auth.route";
 
 export const app: Application = express();
@@ -25,3 +26,4 @@ app.get("/", (req: Request, res: Response) => {
     status: "App is working and this is landing page",
   });
 });
+app.use(globalErrorHandler);
