@@ -56,16 +56,21 @@ const createUserInDB = async (payload: CreateUser) => {
 /* ********** */
 const loginUserFromDB = async (payload: Omit<CreateUser, "name" | "role">) => {
   const { email, password } = payload;
-  /* 
-  - check email/user exist, 
-  - if not, throw error
-  - if yes, check password
-  - if false, throw error
-  - if yes, take the necessary from db and make a JWT payload
-  - make a token and send the token via cookies 
-  - extend user into req interface so that it can be used other 
-  */
-  // ! check user exist or not
+  const errors: { field: string; message: string }[] = [];
+
+  if (!email || typeof email !== "string" || !email.trim()) {
+    errors.push({ field: "email", message: "Email is required" });
+  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    errors.push({ field: "email", message: "Invalid email format" });
+  }
+
+  if (!password || typeof password !== "string" || !password.trim()) {
+    errors.push({ field: "password", message: "Password is required" });
+  }
+
+  if (errors.length > 0) {
+    throw new ResponseError(400, "Validation failed", errors);
+  }
 
   const user = await pool.query(
     `
@@ -93,14 +98,13 @@ const loginUserFromDB = async (payload: Omit<CreateUser, "name" | "role">) => {
   }
   const payloadForJWT = {
     id: user.rows[0].id,
-    name: user.rows[0].name,
     email: user.rows[0].email,
     role: user.rows[0].role,
   };
   const jwtToken = jwt.sign(payloadForJWT, config.jwt_secret, {
     expiresIn: config.jwt_expire_in,
   });
-  console.log("JWT token: ", jwtToken);
+
   delete user.rows[0].password;
   const { created_at, updated_at, ...userForJson } = user.rows[0];
 
