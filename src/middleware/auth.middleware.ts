@@ -8,18 +8,32 @@ import config from "../config/env";
 import sendResponse from "../utils/sendResponse";
 const auth = (...roles: UserRole[]) => {
   return async (req: Request, res: Response, next: NextFunction) => {
-    const token = req.headers.authorization;
-    if (!token) {
-      res.status(401).json({
+    const tokenHeader = req.headers.authorization;
+
+    if (!tokenHeader) {
+      return sendResponse(res, {
+        statusCode: 401,
         success: false,
-        message: "Not allowed! unauthorize access",
+        message: "Unauthorized access",
       });
     }
+
+    const token = tokenHeader.startsWith("Bearer ")
+      ? tokenHeader.slice(7).trim()
+      : tokenHeader.trim();
+
     const decoded = jwt.verify(
       token as string,
       config.jwt_secret,
     ) as JwtPayload;
-    console.log(decoded);
+
+    if (!decoded.email) {
+      return sendResponse(res, {
+        statusCode: 401,
+        success: false,
+        message: "Unauthorized access",
+      });
+    }
     const result = await pool.query(
       `
         SELECT id, name, email, role FROM users
@@ -29,16 +43,16 @@ const auth = (...roles: UserRole[]) => {
     );
     if (result.rowCount === 0) {
       return sendResponse(res, {
-        statusCode: 409,
+        statusCode: 401,
         success: false,
         message: "Unauthorized access",
       });
     }
     if (roles.length === 0 || !roles.includes(result.rows[0].role)) {
       return sendResponse(res, {
-        statusCode: 400,
+        statusCode: 403,
         success: false,
-        message: "Acess forbidden or unauthorized access!",
+        message: "caller is not an organizer!",
       });
     }
 
