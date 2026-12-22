@@ -7,5 +7,6 @@ const route = Router();
 route.post("/", auth("organizer"), eventController.createEvent);
 // Get ALL events
 route.get("/", eventController.getAllEvents);
+route.get("/:id", eventController.getSingleEvent);
 
 export const eventRoute = route;

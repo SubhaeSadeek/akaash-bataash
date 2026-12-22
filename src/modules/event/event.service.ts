@@ -2,6 +2,7 @@ import { pool } from "../../config/db";
 import ResponseError from "../../errors/responseError";
 import type { IEvent } from "./event.interface";
 
+// create Event
 const createEventIntoDB = async (payload: IEvent, organizerId: number) => {
   const { title, description, category, date, location, total_seats, price } =
     payload;
@@ -40,7 +41,7 @@ const createEventIntoDB = async (payload: IEvent, organizerId: number) => {
   );
   return result.rows[0];
 };
-
+// Get All Event
 const getAllEventsFromDB = async (search?: string) => {
   /* 
     - IF search exist, put that in query with Ilike,  and return
@@ -67,7 +68,27 @@ const getAllEventsFromDB = async (search?: string) => {
   }
 };
 
+const getSingleEventFromDB = async (id: string) => {
+  const result = await pool.query(
+    `
+    SELECT * FROM events
+    WHERE id = $1
+    `,
+    [id],
+  );
+  if (result.rowCount === 0) {
+    throw new ResponseError(401, "No Event found", [
+      {
+        field: "id",
+        message: "id missmatch",
+      },
+    ]);
+  }
+  return result.rows[0];
+};
+
 export const eventService = {
   createEventIntoDB,
   getAllEventsFromDB,
+  getSingleEventFromDB,
 };
