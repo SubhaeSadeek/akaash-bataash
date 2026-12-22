@@ -14,6 +14,25 @@ const createUser = async (req: Request, res: Response) => {
   });
 };
 
+const loginUser = async (req: Request, res: Response) => {
+  const body = req.body;
+  const result = await authService.loginUserFromDB(body);
+  const { token } = result;
+  res.cookie("jwtToken", token, {
+    secure: false,
+    httpOnly: true,
+    sameSite: "lax",
+    path: "/",
+    domain: "localhost",
+  });
+  sendResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: "Login successful",
+    data: result,
+  });
+};
 export const authController = {
   createUser,
+  loginUser,
 };
