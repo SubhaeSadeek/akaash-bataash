@@ -1,19 +1,26 @@
 import { pool } from "../../config/db";
+import ResponseError from "../../errors/responseError";
 import type { IEvent } from "./event.interface";
 
-/* 
-***** CREATE EVENT **********
--ONLY ORGANIZER can create EVENT 🛸 
--route create, give auth("organizer") in the POST /events 🥏 
-- cntroller is simple, make sure match with requirement 👨‍👧‍👦 
-- service layer need  Validation and throw errorSQL
-- service layer need  SQL and initialize total seat = available seat at initiation/INSERT
--return to controller
-- ALL SET, check in posman for desired outcome!!!
-*/
 const createEventIntoDB = async (payload: IEvent, organizerId: number) => {
   const { title, description, category, date, location, total_seats, price } =
     payload;
+  if (
+    !title ||
+    !description ||
+    !category ||
+    !date ||
+    !location ||
+    !total_seats ||
+    price === undefined ||
+    price === null
+  ) {
+    throw new ResponseError(
+      400,
+      "Please give the required field, one or more input missing",
+      [{ field: "one or more input missing", message: "Input data required!" }],
+    );
+  }
 
   const result = await pool.query(
     `
@@ -34,6 +41,33 @@ const createEventIntoDB = async (payload: IEvent, organizerId: number) => {
   return result.rows[0];
 };
 
+const getAllEventsFromDB = async (search?: string) => {
+  /* 
+    - IF search exist, put that in query with Ilike,  and return
+    -if plain, order by creater_at DESC
+    */
+  if (search && search !== "") {
+    const result = await pool.query(
+      `
+        SELECT * FROM events
+        WHERE title ILIKE $1 OR description ILIKE $1
+        
+        `,
+      [`%${search}%`],
+    );
+    return result.rows;
+  }
+
+  if (!search) {
+    const result = await pool.query(`
+        SELECT * FROM events
+        ORDER BY created_at DESC
+        `);
+    return result.rows;
+  }
+};
+
 export const eventService = {
   createEventIntoDB,
+  getAllEventsFromDB,
 };
