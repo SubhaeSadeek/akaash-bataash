@@ -188,7 +188,7 @@ const deleteEvent = async (eventId: string, organizerId: number) => {
       },
     ]);
   }
-  if (parseInt(eventExist.rows[0].organizer_id) !== organizerId) {
+  if (Number(eventExist.rows[0].organizer_id) !== organizerId) {
     throw new ResponseError(403, "not the owner", [
       {
         field: "event owner",
