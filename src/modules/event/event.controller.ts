@@ -76,7 +76,11 @@ const updateEvent = async (req: Request, res: Response) => {
     ]);
   }
 
-  const result = await eventService.updateEvent(eventId, req.user!.id);
+  const result = await eventService.updateEvent(
+    eventId,
+    req.user!.id,
+    req.body,
+  );
   sendResponse(res, {
     statusCode: 200,
     success: true,
@@ -85,9 +89,27 @@ const updateEvent = async (req: Request, res: Response) => {
   });
 };
 
+// delete Event
+
+const deleteEvent = async (req: Request, res: Response) => {
+  const eventId = req.params.id;
+  // id check
+  if (typeof eventId !== "string" || !eventId.trim()) {
+    throw new ResponseError(400, "Invalid Id");
+  }
+  const result = await eventService.deleteEvent(eventId, req.user!.id);
+  sendResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: "Event updated successfully",
+    data: "EVENT DELTEEEEEEEEEEEEE",
+  });
+};
+
 export const eventController = {
   createEvent,
   getAllEvents,
   getSingleEvent,
   updateEvent,
+  deleteEvent,
 };

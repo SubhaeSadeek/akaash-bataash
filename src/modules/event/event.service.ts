@@ -89,7 +89,7 @@ const getSingleEventFromDB = async (id: string) => {
 
 // update event
 const updateEvent = async (
-  evetnId: string,
+  eventId: string,
   organizerId: number,
   payload: IUpdatableInputFromReqBody,
 ) => {
@@ -102,7 +102,7 @@ const updateEvent = async (
   SELECT * FROM events
   WHERE id = $1
   `,
-    [evetnId],
+    [eventId],
   );
   if (eventExist.rowCount === 0) {
     throw new ResponseError(404, "event not found", [
@@ -131,7 +131,7 @@ const updateEvent = async (
          FROM bookings
          WHERE event_id = $1
          AND status = 'confirmed'`,
-      [evetnId],
+      [eventId],
     );
 
     const sold = Number(soldResult.rows[0].sold);
@@ -165,13 +165,65 @@ const updateEvent = async (
       total_seats ?? null,
       price ?? null,
       availableSeats,
-      evetnId,
+      eventId,
     ],
   );
+  return result.rows[0];
+};
+
+// delete event
+const deleteEvent = async (eventId: string, organizerId: number) => {
+  const eventExist = await pool.query(
+    `
+  SELECT * FROM events
+  WHERE id = $1
+  `,
+    [eventId],
+  );
+  if (eventExist.rowCount === 0) {
+    throw new ResponseError(404, "event not found", [
+      {
+        field: "id",
+        message: "No event with this id",
+      },
+    ]);
+  }
+  if (parseInt(eventExist.rows[0].organizer_id) !== organizerId) {
+    throw new ResponseError(403, "not the owner", [
+      {
+        field: "event owner",
+        message: "Organizer id is not matched with event creator Id",
+      },
+    ]);
+  }
+  const bookingStatus = "confirmed";
+  const confirmedBookings = await pool.query(
+    `
+    SELECT * FROM bookings
+    WHERE event_id = $1
+         AND status = $2 
+    `,
+    [eventId, bookingStatus],
+  );
+
+  if (confirmedBookings.rowCount !== 0) {
+    throw new ResponseError(400, "bad Request");
+  }
+
+  const deleted = await pool.query(
+    `
+  DELETE FROM events
+  WHERE id = $1 AND organizer_id = $2 
+   RETURNING *
+  `,
+    [eventId, organizerId],
+  );
+  return deleted.rows[0];
 };
 export const eventService = {
   createEventIntoDB,
   getAllEventsFromDB,
   getSingleEventFromDB,
   updateEvent,
+  deleteEvent,
 };

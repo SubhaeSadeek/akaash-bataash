@@ -11,5 +11,6 @@ route.get("/", eventController.getAllEvents);
 route.get("/:id", eventController.getSingleEvent);
 // Update an Event
 route.patch("/:id", auth("organizer"), eventController.updateEvent);
-
+// delete an event
+route.delete("/:id", auth("organizer"), eventController.deleteEvent);
 export const eventRoute = route;
