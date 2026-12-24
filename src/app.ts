@@ -9,7 +9,7 @@ import { authRoute } from "./modules/auth/auth.route";
 import { bookingRoute } from "./modules/booking/booking.route";
 import { eventRoute } from "./modules/event/event.route";
 
-export const app: Application = express();
+const app: Application = express();
 app.use(express.json());
 app.use(cookieParser());
 
@@ -35,3 +35,4 @@ app.get("/", (req: Request, res: Response) => {
   });
 });
 app.use(globalErrorHandler);
+export default app;

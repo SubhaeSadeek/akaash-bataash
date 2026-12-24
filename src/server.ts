@@ -1,4 +1,4 @@
-import { app } from "./app";
+import app from "./app";
 import { initDB } from "./config/db";
 import config from "./config/env";
 const port = config.port || 3000;
