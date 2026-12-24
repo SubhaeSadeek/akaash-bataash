@@ -101,7 +101,7 @@ const deleteEvent = async (req: Request, res: Response) => {
   sendResponse(res, {
     statusCode: 200,
     success: true,
-    message: "Event updated successfully",
+    message: "Event deleted successfully",
     data: result,
   });
 };

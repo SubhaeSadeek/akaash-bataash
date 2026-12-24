@@ -207,18 +207,24 @@ const deleteEvent = async (eventId: string, organizerId: number) => {
   );
 
   if (confirmedBookings.rowCount !== 0) {
-    throw new ResponseError(400, "bad Request");
+    throw new ResponseError(400, "bad Request", [
+      {
+        field: "status",
+        message: "booking status confirmed exists, can not delete event",
+      },
+    ]);
   }
 
   const deleted = await pool.query(
     `
   DELETE FROM events
   WHERE id = $1 AND organizer_id = $2 
-   RETURNING *
-  `,
+   `,
     [eventId, organizerId],
   );
-  return deleted.rows[0];
+  if (deleted.rowCount === 0) {
+    throw new ResponseError(400, "event can not be deleted");
+  } else return null;
 };
 export const eventService = {
   createEventIntoDB,

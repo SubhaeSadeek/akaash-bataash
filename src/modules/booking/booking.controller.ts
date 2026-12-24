@@ -3,6 +3,7 @@ import ResponseError from "../../errors/responseError";
 import sendResponse from "../../utils/sendResponse";
 import { bookingService } from "./booking.service";
 
+// create booking
 const createBooking = async (req: Request, res: Response) => {
   const body = req.body;
   if (!body || Object.keys(body).length === 0) {
@@ -25,6 +26,7 @@ const createBooking = async (req: Request, res: Response) => {
     data: bookingResult,
   });
 };
+// ?getting useer booking
 const getUserBooking = async (req: Request, res: Response) => {
   const userId = req.user!.id;
   const bookingResult = await bookingService.getBookingsByUser(userId);
@@ -36,7 +38,22 @@ const getUserBooking = async (req: Request, res: Response) => {
   });
 };
 
+// Cancel booking
+const cancelBooking = async (req: Request, res: Response) => {
+  const id = req.params.id as string;
+  const userId = req.user!.id;
+  //   console.log(userId);
+  const result = await bookingService.cancelBooking(id, userId);
+  sendResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: "Booking cancelled successfully",
+    data: result,
+  });
+};
+
 export const bookingController = {
   createBooking,
   getUserBooking,
+  cancelBooking,
 };
