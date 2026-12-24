@@ -1,8 +1,10 @@
 # 🎉 EventHive – Assignment 2
 
-> **Event & Ticket Booking Platform**
+> ## Introduction
 >
-> _A scalable, modular backend platform for managing community events, ticket reservations with seat-count inventory, and role-based event organization._
+> This project is meant to understand and apply technolgies that will ultimately build a backend applicaton. This is for **Event & Ticket Booking Platform** which is _a scalable, modular backend platform for managing community events, ticket reservations with seat-count inventory, and role-based event organization._
+
+### Live Link: [event-hive backend Project](https://event-hive-snowy-seven.vercel.app/)
 
 ## 🛠️ Technology Stack & Architectural Rules
 
@@ -153,3 +155,10 @@ Example structure for a **feature-based layered/moduler architecture** (`route` 
 ```
 
 Each module contains its own `route`, `controller`, `service`, and other nedded files.
+
+## Conslusion
+
+- This is a project on `Bakckend` introduction.
+- It enhnced **understanding and practical application** of `node.js`, `express.js`, `jwt web token`, `bcrypt` and very introduction on how `postgreSQL` can be integrated in JS.
+- It also makes us aware of **REST API**
+- We learned to make server, made API to interect with client and server and also with Database ,here in NeonDB service.
