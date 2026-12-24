@@ -12,8 +12,8 @@ export const initDB = async () => {
     email VARCHAR(150) UNIQUE NOT NULL,
     password TEXT NOT NULL,
     role VARCHAR(25) NOT NULL DEFAULT 'attendee' CHECK(role IN('attendee','organizer')),
-    created_at TIMESTAMPTZ  DEFAULT LOCALTIMESTAMP,
-    updated_at TIMESTAMPTZ  DEFAULT LOCALTIMESTAMP
+    created_at TIMESTAMPTZ  DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ  DEFAULT CURRENT_TIMESTAMP
     )
     `);
   await pool.query(`
@@ -29,8 +29,8 @@ export const initDB = async () => {
           price NUMERIC(12, 2) NOT NULL CHECK(price >= 0),
           organizer_id INT NOT NULL 
            REFERENCES users(id) ON DELETE RESTRICT,
-          created_at TIMESTAMPTZ  DEFAULT LOCALTIMESTAMP,
-          updated_at TIMESTAMPTZ  DEFAULT LOCALTIMESTAMP
+          created_at TIMESTAMPTZ  DEFAULT CURRENT_TIMESTAMP,
+          updated_at TIMESTAMPTZ  DEFAULT CURRENT_TIMESTAMP
 
           )
           `);
@@ -46,8 +46,8 @@ export const initDB = async () => {
       CHECK (total_price >= 0),
     status VARCHAR(20) NOT NULL DEFAULT 'confirmed' 
       CHECK(status IN ('confirmed', 'cancelled')),
-    created_at TIMESTAMPTZ  DEFAULT LOCALTIMESTAMP,
-    updated_at TIMESTAMPTZ  DEFAULT LOCALTIMESTAMP
+    created_at TIMESTAMPTZ  DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ  DEFAULT CURRENT_TIMESTAMP
     )
     `);
   console.log("database is connected in neondb!");
